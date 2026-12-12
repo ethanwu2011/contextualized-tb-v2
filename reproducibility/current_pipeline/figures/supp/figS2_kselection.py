@@ -2,9 +2,9 @@
 
 Retrains the canonical PATCH model (entropy load-balancing) across K=4..8 with three seeds each and
 reports how many hard bins stay populated (>=3% of patients) and their cross-seed agreement (mean
-hard-label ARI). The analysis does not select K: K=5 is marked only as the locked descriptive value
-used elsewhere. A final K-selection analysis still requires prespecified soft-profile stability,
-entropy, held-out performance, and fold-local preprocessing. Trains internally; emits only the
+hard-label ARI). This diagnostic re-runs the sweep on the died/failure matrix of this pipeline and
+does not itself select K. The K = 5 choice in the manuscript rests on the culture-conversion sweep of
+Supplementary Fig. S2c (root `figures/supp/figS2_kselection.py`). Trains internally; emits only the
 figure.
 
 Run: ``uv run python -m figures.supp.figS2_kselection``

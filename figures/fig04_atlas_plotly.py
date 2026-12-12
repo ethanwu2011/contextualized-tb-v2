@@ -26,6 +26,70 @@ from figures.plotly_style import DIVERGING, INK, OUT, TABLES, save
 ATLAS = TABLES / "heterogeneity_atlas_unfavorable_raw.csv"
 GREY = "#9AA0A6"
 
+# Display names only. The table keeps its schema tokens, which are used for indexing.
+DRUG_LABELS = {"Cotrimoxazol": "Cotrim", "other_second_line": "2nd-line"}
+_DST_DRUGS = {
+    "amikacin": "Amikacin", "aminoglycosides_injectible_agents": "Injectable aminoglycosides",
+    "bedaquiline": "Bedaquiline", "capreomycin": "Capreomycin", "clofazimine": "Clofazimine",
+    "cycloserine": "Cycloserine", "delamanid": "Delamanid", "ethambutol": "Ethambutol",
+    "isoniazid": "Isoniazid", "kanamycin": "Kanamycin", "levofloxacin": "Levofloxacin",
+    "linezolid": "Linezolid", "moxifloxacin": "Moxifloxacin", "ofloxacin": "Ofloxacin",
+    "p_aminosalicylic_acid": "Para-aminosalicylic acid", "prothionamide": "Prothionamide",
+    "pyrazinamide": "Pyrazinamide", "rifampicin": "Rifampicin", "streptomycin": "Streptomycin",
+}
+_DST_RESULTS = {"R": "resistant", "S": "susceptible", "R, S": "mixed results"}
+_ABOVE_MEDIAN = {
+    "age_of_onset": "Age at onset", "bmi": "BMI", "lab_albumin": "Albumin", "lab_alt": "ALT",
+    "lab_ast": "AST", "lab_creatinine": "Creatinine", "lab_glucose": "Glucose",
+    "number_of_children": "Number of children", "number_of_daily_contacts": "Daily contacts",
+    "timika_score": "Timika score",
+}
+_COMORBIDITIES = {
+    "anemia": "Anemia", "covid": "COVID-19", "diabetes": "Diabetes", "hepatic": "Liver disease",
+    "hepatitis_b": "Hepatitis B", "hepatitis_c": "Hepatitis C", "hiv": "HIV",
+    "missing": "Comorbidities not recorded", "psychiatric": "Psychiatric illness", "renal": "Kidney disease",
+}
+_VALUES = {
+    "affect_pleura": {"No": "Pleura not involved"},
+    "baseline_smear": {"negative": "Smear negative", "positive": "Smear positive", "unknown": "Smear unknown"},
+    "case_definition": {"Chronic TB": "Chronic TB", "Failure": "Treatment after failure",
+                        "Lost to follow up": "Treatment after loss to follow-up", "New": "New case",
+                        "Other": "Other case type", "Relapse": "Relapse"},
+    "cavitation": {"no": "No cavitation", "yes": "Cavitation", "unknown": "Cavitation unknown"},
+    "dissemination": {"Yes": "Disseminated disease"},
+    "education": {"Basic school (incl. primary)": "Basic or primary schooling", "College (bachelor)": "College degree",
+                  "Complete school (a-level, gymnasium)": "Completed secondary school",
+                  "Higher (university)": "University education", "No education": "No education"},
+    "gender": {"Female": "Female"},
+    "lung_localization": {"Extrapulmonary": "Extrapulmonary", "Pulmonary": "Pulmonary",
+                          "Pulmonary and Extrapulmonary": "Pulmonary and extrapulmonary"},
+    "main_lineage": {"lineage2": "Lineage 2", "lineage4": "Lineage 4", "lineage2;lineage4": "Lineage 2 and 4"},
+    "shadow_pattern": {"Infiltrate(s)": "Infiltrates (imaging)", "Nodule and node": "Nodule and node (imaging)",
+                       "Nodule less than 10mm": "Nodule under 10 mm (imaging)",
+                       "Nodule, node and infiltrate": "Nodule, node, infiltrate (imaging)"},
+    "type_of_resistance": {"Sensitive": "Drug-sensitive", "Mono DR": "Mono-resistant", "Poly DR": "Poly-resistant",
+                           "MDR non XDR": "MDR (not XDR)", "Pre-XDR": "Pre-XDR", "XDR": "XDR"},
+}
+
+
+def context_label(raw: str) -> str:
+    """Plain-language row label for a context indicator such as ``bactec_isoniazid=S``."""
+    if raw.endswith(">med"):
+        name = raw[: -len(">med")]
+        return f"{_ABOVE_MEDIAN.get(name, name.replace('_', ' '))} above median"
+    key, _, val = raw.partition("=")
+    if key.startswith("bactec_") and key[len("bactec_"):] in _DST_DRUGS:
+        return f"{_DST_DRUGS[key[len('bactec_'):]]} {_DST_RESULTS.get(val, val)} (DST)"
+    if key.startswith("comorb_") and key[len("comorb_"):] in _COMORBIDITIES:
+        return _COMORBIDITIES[key[len("comorb_"):]]
+    if key == "country" or key == "employment":
+        return val
+    if key == "sub_lineage":
+        return "Sublineage " + val.removeprefix("lineage")
+    if val in _VALUES.get(key, {}):
+        return _VALUES[key][val]
+    return f"{key.replace('_', ' ')} {val}".strip().capitalize()
+
 
 def _ward(x):
     return sch.linkage(x, method="ward")
@@ -82,29 +146,26 @@ def main() -> int:
                              marker=dict(symbol="circle", size=2.2, color="rgba(20,20,20,0.55)")))
 
     # --- layout: heatmap [.13,1]x[0,.86]; side dendro x2 [0,.13]; top dendro y2 [.87,1] ---
-    n_ctx, n_drug = len(row_order), len(col_order)
     fig.update_layout(
         width=1080, height=1500, showlegend=False, hovermode="closest",
         plot_bgcolor="white", paper_bgcolor="white",
         font=dict(family="Arial, Helvetica, sans-serif", size=11, color=INK),
-        margin=dict(l=10, r=150, t=86, b=64),
+        margin=dict(l=10, r=150, t=60, b=64),
         title=dict(text="Context-conditioned coefficient atlas Δβ(C): clustered context × drug response modules",
                    x=0.06, xanchor="left", y=0.985, font=dict(size=16, color=INK)))
-    fig.update_layout(xaxis=dict(domain=[0.13, 0.80], tickvals=heat_x, ticktext=col_order,
+    fig.update_layout(xaxis=dict(domain=[0.13, 0.80], tickvals=heat_x,
+                                 ticktext=[DRUG_LABELS.get(d, d) for d in col_order],
                                  tickangle=-90, tickfont=dict(size=9), showgrid=False, zeroline=False,
                                  showline=False, ticks="", mirror=False))
     fig.update_layout(xaxis2=dict(domain=[0.0, 0.125], showgrid=False, zeroline=False, showline=False,
                                   showticklabels=False, ticks=""))
-    fig.update_layout(yaxis=dict(domain=[0.0, 0.86], tickvals=heat_y, ticktext=row_order, side="right",
-                                 tickfont=dict(size=6.0), showgrid=False, zeroline=False, showline=False,
+    fig.update_layout(yaxis=dict(domain=[0.0, 0.86], tickvals=heat_y,
+                                 ticktext=[context_label(c) for c in row_order], side="right",
+                                 tickfont=dict(size=6.5, color=INK), showgrid=False, zeroline=False, showline=False,
                                  ticks=""))
     fig.update_layout(yaxis2=dict(domain=[0.875, 1.0], showgrid=False, zeroline=False, showline=False,
                                   showticklabels=False, ticks=""))
-    fig.add_annotation(text=f"{n_ctx} contexts × {n_drug} drugs · dot = bootstrap screen (unadjusted) · Ward clustering",
-                       xref="paper", yref="paper", x=0.06, y=1.005, showarrow=False,
-                       font=dict(size=10.5, color=GREY), xanchor="left", yanchor="bottom")
-
-    png, html = save(fig, "fig04_atlas", width=1080, height=1500)
+    png, html = save(fig, "fig04_atlas", width=1080, height=1500, scale=3)
     print(f"wrote {png.relative_to(OUT.parents[2])} + {html.name}")
     return 0
 

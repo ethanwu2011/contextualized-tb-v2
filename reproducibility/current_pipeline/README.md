@@ -12,12 +12,15 @@ folder holds the later pipeline behind:
   its fixed-horizon day-60 sensitivity,
 - the assessed-outcome profile refits (six initializations) and modality attribution.
 
+`docs/MANUSCRIPT_MAP.md` at the repository root says which analysis produced each manuscript result
+and where the manuscript reports the stricter analyses in this folder.
+
 No TB Portals data, fitted models, predictions or result tables are included. The data are governed
 by the NIH TB Portals Data Use Agreement. Aggregate results are in Supplementary Data 1 of the paper.
 
 ## Provenance
 
-`validation/protocol_before_run.json` was written before any clinical fit (locked
+`validation/protocol_before_run.json` was written before the final validation run (locked
 2026-10-24 17:55 UTC). It records the endpoint hierarchy, model settings, seeds, the secondary
 claim rule and SHA-256 hashes of the 33 files under `src/ctb` and of the driver
 `validation/run_validation.py`. The files here match all 34 hashes, so this is the exact code that
@@ -52,7 +55,7 @@ uv run --frozen python /secure/patch-validation-run/run_validation.py \
 | --- | --- |
 | Primary validation, AUROC 0.8042 versus 0.8078 (Results, Methods Validation) | `validation/run_validation.py` with `src/ctb/models/locked_validation.py`, `fold_preprocessing.py` |
 | Secondary endpoint, culture conversion +0.009 (Results) | same driver, `src/ctb/data/conversion.py` |
-| Assessed-outcome profile refit, five profiles, six seeds (Results) | `scripts/run_shared_profile_reference_composition.py`, `scripts/run_shared_profile_full_pipeline_stability.py` |
+| Assessed-outcome profile refit, five profiles, six seeds (Methods, Validation) | `scripts/run_shared_profile_reference_composition.py`, `scripts/run_shared_profile_full_pipeline_stability.py` |
 | Synthetic end-to-end workflow | `scripts/run_manuscript.py --mode synthetic` |
 | Historical profiles, atlas, triage, Brazil, decision curves (Figs. 1 to 6, most Supplementary Figs.) | numbered scripts in the repository root |
 

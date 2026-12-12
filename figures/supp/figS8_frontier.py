@@ -22,7 +22,7 @@ import pandas as pd
 
 from ctb.config import FIGURES_DIR, TABLES_DIR
 from figures.palette import COMPARATOR_GREY, COMPARATOR_LIGHT, PATCH_COLOR, REFERENCE_GREY
-from figures.panels import panel_label, pval_annot, save_figure
+from figures.panels import panel_label, save_figure
 from figures.style import mm, set_style
 
 FIG_DIR = FIGURES_DIR
@@ -58,7 +58,7 @@ def main() -> int:
              ha="center", va="center", fontsize=6.0, color="#333333")
     d_edge = lad.iloc[2].auc - lad.iloc[1].auc              # concatenated model's marginal regimen edge
     axA.text(lad.iloc[2].ci_high + 0.004, yy[2], f"+{d_edge:.3f} (regimen)", va="center", ha="left",
-             fontsize=5.2, color="#666666")
+             fontsize=5.2, color="#000000")
     axA.text(lad.iloc[3].ci_high + 0.004, yy[3], "similar AUROC", va="center", ha="left",
              fontsize=5.2, color=PATCH_COLOR)
     axA.set_yticks(yy)
@@ -68,17 +68,14 @@ def main() -> int:
     axA.set_ylim(-0.6, n - 0.4)
     axA.set_xticks([0.6, 0.7, 0.8, 0.9])
     axA.set_xlabel("out-of-fold AUROC (95% CI)")
-    axA.set_title("Context carries the prognostic signal", fontsize=6.2, pad=3)
-    pval_annot(axA, "5-fold OOF · paired bootstrap", xy=(0.5, 0.10), fontsize=6.0)
     panel_label(axA, "a", dx=-0.42, dy=1.08)
 
     # --- b: accuracy <-> interpretability frontier ---
     axB = fig.add_subplot(gs[1])
     df = pd.read_csv(SWEEP)
-    axB.axhspan(BASELINE - 0.012, BASELINE + 0.012, color="#E8E8E8", zorder=0)
-    axB.axhline(BASELINE, color="#555555", lw=0.8, ls="--", zorder=1)
-    axB.text(5.35, BASELINE + 0.0013, "baseline (±boot. noise)", fontsize=5.4, color="#555555",
-             ha="right", va="bottom")
+    axB.axhspan(BASELINE - 0.012, BASELINE + 0.012, color="#E8E8E8", zorder=0,
+                label="baseline ± bootstrap noise")
+    axB.axhline(BASELINE, color="#555555", lw=0.8, ls="--", zorder=1, label="baseline")
     for ent, col, lab in [(1.0, PATCH_COLOR, "penalty on (balanced)"),
                           (0.0, COMPARATOR_LIGHT, "penalty off (collapses)")]:
         d = df[df["entropy"] == ent]
@@ -88,21 +85,13 @@ def main() -> int:
     if len(canon):
         cx, cy = float(canon["populated"].iloc[0]), float(canon["oof_auroc"].iloc[0])
         axB.scatter([cx], [cy], s=90, marker="*", color=PATCH_COLOR, edgecolors="black",
-                    linewidths=0.6, zorder=5)
-        axB.annotate("PATCH operating point\n(5 balanced subtypes)", xy=(cx, cy),
-                     xytext=(cx - 1.7, cy - 0.006), fontsize=5.4, color="#222222", ha="left",
-                     arrowprops=dict(arrowstyle="->", lw=0.5, color="#999999"))
-    best = df.sort_values("oof_auroc", ascending=False).iloc[0]
-    axB.annotate("best AUROC\n(penalty off, ~4 subtypes)", xy=(best["populated"], best["oof_auroc"]),
-                 xytext=(best["populated"] + 0.25, best["oof_auroc"] + 0.004), fontsize=5.4,
-                 color="#666666", ha="left", arrowprops=dict(arrowstyle="->", lw=0.5, color="#999999"))
+                    linewidths=0.6, zorder=5, label="PATCH operating point")
     axB.set_xlabel("populated (interpretable) subtypes")
     axB.set_ylabel("out-of-fold AUROC (died / failure)")
     axB.set_xlim(2.8, 5.5)
-    axB.set_title("Accuracy ↔ interpretability frontier", fontsize=6.6, pad=3)
-    # Legend lower-RIGHT (the operating-point annotation occupies the lower-left); the right margin
-    # past 5 populated subtypes is empty, so it clears both the points and the annotation.
-    axB.legend(loc="lower right", fontsize=5.6, handlelength=1.2)
+    # Legend lower-left: no sweep point has fewer than 3.8 populated subtypes, so that corner is empty.
+    axB.legend(loc="lower left", fontsize=5.6, handlelength=1.6, frameon=True, facecolor="white",
+               framealpha=1.0, edgecolor="none")
     panel_label(axB, "b", dx=-0.16, dy=1.08)
 
     pdf, png = save_figure(fig, "figS8_frontier", FIG_DIR)

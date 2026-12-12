@@ -115,7 +115,9 @@ EXCLUDED="$(find "$DIR" -type d \( \
 	  # Installable source packages are intentionally named ctb/data and ctb/models.
 	  if [ "$path" = "$DIR/src/ctb/data" ] || [ "$path" = "$DIR/src/ctb/models" ] || \
 	     [ "$path" = "$DIR/reproducibility/current_pipeline/src/ctb/data" ] || \
-	     [ "$path" = "$DIR/reproducibility/current_pipeline/src/ctb/models" ]; then
+	     [ "$path" = "$DIR/reproducibility/current_pipeline/src/ctb/models" ] || \
+	     [ "$path" = "$DIR/reproducibility/historical_manuscript/src/ctb/data" ] || \
+	     [ "$path" = "$DIR/reproducibility/historical_manuscript/src/ctb/models" ]; then
 	    continue
 	  fi
 	  printf '%s\n' "$path"

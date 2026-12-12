@@ -55,8 +55,9 @@ analyses. The current builder does not impose a strict day-zero culture window. 
 release must lock that time-zero rule and rerun the full analysis before calling the cohort
 baseline-only. The endpoint builder writes the local `unfavorable_context_meta.parquet` file used by
 interpretation figures. It contains raw context fields and is excluded from the public export. The older
-`05b_build_conversion_matrices.py` script is a separate culture-conversion analysis and must not be
-used as the source for the PATCH manuscript figures.
+`05b_build_conversion_matrices.py` script builds the culture-conversion matrices. Its outcome is used
+only for Supplementary Figs. S1a,b and S2c. See `docs/MANUSCRIPT_MAP.md` for which code produced each
+manuscript result.
 
 The numbered analysis scripts can then be run in the order documented in the manuscript and in
 `docs/SUPPLEMENTARY_FIGURES.md`. Scripts that use a temporal or country holdout must fit imputation,

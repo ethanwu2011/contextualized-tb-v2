@@ -55,10 +55,6 @@ def main() -> int:
     ax2.set_ylabel("min subtype fraction (%)", color="#2E3440")
     ax2.tick_params(axis="y", labelcolor="#2E3440")
     ax2.spines["top"].set_visible(False)
-    axA.annotate("collapse:\none subtype empty", xy=(0, 0.6), xytext=(0.35, 8),
-                 fontsize=5.5, color="#555555",
-                 arrowprops=dict(arrowstyle="->", lw=0.5, color="#999999"))
-    axA.set_title("λ controls balance: λ=0 collapses, λ≥0.3 keeps five", fontsize=6.5, pad=3)
     panel_label(axA, "a", dx=-0.16, dy=1.07)
 
     # --- b: each subtype's unfavorable rate vs λ (matched to canonical, coloured by subtype) ---
@@ -78,7 +74,6 @@ def main() -> int:
     axB.set_ylabel("unfavorable outcome (%)")
     # Fit every point, including the lambda = 0 values of the subtypes that collapse there.
     axB.set_ylim(0, max(42.0, 1.08 * float(prof.loc[prof["n"] > 0, "unfav%"].max())))
-    axB.set_title("The five profiles recur for all λ≥0.3", fontsize=6.5, pad=3)
     axB.legend(loc="center right", fontsize=5.2, handlelength=1.2, labelspacing=0.25,
                borderpad=0.2)
     panel_label(axB, "b", dx=-0.16, dy=1.07)

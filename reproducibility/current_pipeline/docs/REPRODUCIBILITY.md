@@ -66,9 +66,9 @@ export CTB_DUA_OUTPUT_ROOT=/secure/patch-brazil-fresh-run
 make brazil-audit-dua
 ```
 
-The rebuild reproduces the legacy 298,900-record cohort and defines a stricter 296,079-record cohort
-that excludes postmortem notification entries. The strict cohort is the corrected external
-validation population. SINAN is used only for prognostic transport because it lacks a comparable
+The rebuild reproduces the 298,900-record cohort of the manuscript and defines a stricter 296,079-record cohort
+that excludes postmortem notification entries. The manuscript reports the 298,900-record cohort in
+Figure 5 and the strict cohort as a sensitivity analysis in Methods. SINAN is used only for prognostic transport because it lacks a comparable
 observed regimen vector.
 
 ## Frozen public results
@@ -99,7 +99,8 @@ make test
 make public-release-check
 ```
 
-Legacy analysis and figure entry points are blocked. The public staging script uses an allowlist and
+The historical analysis and figure entry points are blocked in this folder. They run from the
+repository root and from `reproducibility/historical_manuscript/`. The public staging script uses an allowlist and
 the scanner rejects restricted directories, patient-shaped files, local paths, secrets, symlinks,
 notebook outputs, altered aggregate checksums, and any staged file not named and hashed in
 `PUBLIC_FILE_MANIFEST.sha256`.

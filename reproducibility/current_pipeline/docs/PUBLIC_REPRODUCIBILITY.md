@@ -21,7 +21,7 @@ data.
 
 ## Claim-bearing rerun
 
-An approved local researcher can rerun the corrected TB Portals analyses with:
+An approved local researcher can rerun the assessed-outcome TB Portals analyses with:
 
 ```bash
 export CTB_RAW_DIR=/secure/TB_Portals_August_2023
@@ -46,7 +46,8 @@ make brazil-audit-dua
 
 The optional dependency group pins the DBC decompressor and DBF reader. The rebuild uses public
 `TUBEBR15.dbc` through `TUBEBR19.dbc`, records their checksums, and writes only aggregate
-output. It assigns no regimen to Brazilian records.
+output. It assigns no regimen to Brazilian records. The historical Brazil analysis shown in Figure 5
+of the manuscript assigns the standard first-line regimen to every record.
 
 ## Release boundary
 

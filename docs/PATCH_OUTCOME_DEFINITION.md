@@ -17,5 +17,7 @@ they do not identify a treatment switch without stronger design assumptions.
 The endpoint is built by `scripts/05c_build_unfavorable_matrices.py`, which writes the local
 patient-level matrix `data/processed/unfavorable_model_matrices.npz` and the disclosure-safe
 aggregate manifest `results/metrics/unfavorable_model_matrices.json`. The conversion matrix created
-by `scripts/05b_build_conversion_matrices.py` is a different endpoint and is not an acceptable input
-for the manuscript's PATCH figures.
+by `scripts/05b_build_conversion_matrices.py` carries a different endpoint, culture conversion. Its
+outcome column is used only for Supplementary Figs. S1a,b and S2c. The earlier script versions in
+`reproducibility/historical_manuscript/` read the context and regimen matrices from that file and
+recompute the died or failure outcome from the regimen lines.

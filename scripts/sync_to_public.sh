@@ -64,6 +64,7 @@ ALLOW_FILES=(
   "docs/REPRODUCIBILITY.md"
   "docs/SUPPLEMENTARY_FIGURES.md"
   "docs/EVIDENCE_LEDGER.md"
+  "docs/MANUSCRIPT_MAP.md"
 )
 
 for directory in "${ALLOW_DIRS[@]}"; do

@@ -20,6 +20,11 @@ after the model fit and is described in `docs/EVIDENCE_LEDGER.md`.
 | `concordant`, `confidence` | Reviewer's agreement call and confidence |
 | `reference`, `source_note` | Source checked and a short note where the source disagrees or is absent |
 
+`p` is rounded to three decimals, so `0.000` means P < 0.0005. The sources are background for the review
+state. They do not test the listed subtype by drug contrast directly, and for antiretroviral therapy the
+cited trial concerns co-trimoxazole. The review states were assigned after the model fit with the model
+results visible.
+
 Disclosure review (20 November 2026): the table holds model estimates and literature calls for 23
 cells. It has no patient rows, identifiers, counts or denominators, so no cell can be recovered by
 subtraction. Every value is already printed in Figure 4c and 4d.

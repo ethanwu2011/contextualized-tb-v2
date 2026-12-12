@@ -46,6 +46,17 @@ that time-zero rule and rerun the analysis before the cohort is described as bas
 - Drug-specific and modality results are descriptive, positivity-audited, and hypothesis-generating.
   They should not be read as prescribing recommendations.
 
+`docs/MANUSCRIPT_MAP.md` says which code produced each result in the manuscript and where the
+manuscript reports the stricter analyses of the later pipeline.
+
+### Code that produced the historical values
+
+Eleven of the numbered scripts were rewritten on 26 August 2026, and the current versions give slightly
+different values for Figure 4a, Figure 6 and Supplementary Figs. S3, S5 and S6 than the manuscript
+reports. The earlier versions of the ten that feed a reported value, with the package list of the
+environment they ran in, are kept in `reproducibility/historical_manuscript/`. Its README maps each
+script to a manuscript item.
+
 ## Current validation pipeline
 
 `reproducibility/current_pipeline/` holds the later, self-contained pipeline behind the primary
@@ -107,8 +118,10 @@ uv run --locked python scripts/05c_build_unfavorable_matrices.py
 ```
 
 The endpoint-explicit matrix is the input for the manuscript analyses. The culture-conversion
-builder `scripts/05b_build_conversion_matrices.py` is needed only for Supplementary Figs. S1 and S2,
-which were fitted on culture conversion; it must not be used for the primary endpoint.
+builder `scripts/05b_build_conversion_matrices.py` is needed only for Supplementary Figs. S1a,b and S2c,
+which were fitted on culture conversion. Its culture-conversion outcome must not be used for the
+primary endpoint. The earlier script versions in `reproducibility/historical_manuscript/` read the
+context and regimen matrices from its output and recompute the died or failure outcome.
 
 For a release build with provenance enforcement, set `CTB_REQUIRE_CLEAN_RELEASE=1` before running
 the endpoint builder. The generated manifest records the commit, dirty-tree state, critical source
@@ -125,9 +138,12 @@ Each figure in the paper and the code that draws it. Run a figure module with
 `uv run --locked python -m <module>` from the repository root, for example
 `uv run --locked python -m figures.fig02a_subtypes`. The summary tables are written to
 `results/tables/` by the analysis scripts in the last column, which need the approved TB Portals data
-(and, for Fig. 5 and S14, the SINAN registry). The only table shipped here is the reviewed
+(and, for Fig. 5 and Supplementary Fig. S6, the SINAN registry). The only table shipped here is the reviewed
 `figures/source_data/fig4_literature_validation.csv`. Figures marked *patient level* refit or
 re-read the processed patient matrices, so only an approved data holder can redraw them.
+
+Supplementary figures are listed by their number in the paper. The module names keep the numbers of an
+earlier 14-figure supplement, which the paper combines into seven figures.
 
 | Figure | Drawn by | Reads | Input written by |
 |---|---|---|---|
@@ -139,22 +155,21 @@ re-read the processed patient matrices, so only an approved data holder can redr
 | 4c, 4d | `figures.pptx_export` (`fig4_validation_heatmap`, `fig4_validation_lollipop`) | Summary table and shipped review table | `scripts/25_multimodal_drug_effects.py`, `figures/source_data/fig4_literature_validation.csv` |
 | 5 | `figures.fig05_external_brazil` | Summary tables | `scripts/32_external_validation.py` |
 | 6 | `figures.fig06_clinical_utility` | Summary tables | `scripts/37_decision_curve.py` |
-| S1 | `figures.supp.figS1_reproducibility` | Patient level, refits | `scripts/05b_build_conversion_matrices.py` (culture conversion, as published) |
-| S2 | `figures.supp.figS2_kselection` | Patient level, refits | `scripts/05b_build_conversion_matrices.py` (culture conversion, as published) |
-| S3 | `figures.supp.figS3_entropy_sensitivity` | Summary tables | `scripts/27_entropy_sensitivity.py` |
-| S4 | `figures.supp.figS4_resistance_recovery` | Patient level | `scripts/05c_build_unfavorable_matrices.py`, `scripts/22_multimodal_subtypes.py` |
-| S5 | `figures.supp.figS5_atlas_full` | Summary table | `scripts/10_heterogeneity_atlas.py` |
-| S6 | `figures.supp.figS6_drug_ranking` | Summary tables | `scripts/14_heterogeneity_deepening.py` |
-| S7 | `figures.supp.figS7_calibration_pr` | Summary table | `scripts/30_calibration_auprc.py` |
-| S8 | `figures.supp.figS8_frontier` | Summary tables | `scripts/15_model_ladder_unfavorable.py`, `scripts/33_hparam_sweep.py` |
-| S9 | `figures.supp.figS9_internal_generalization` | Summary tables | `scripts/24_temporal_validation.py`, `scripts/26_cross_population.py` |
-| S10 | `figures.fig06_clinical_utility` (panel a) | Summary tables | `scripts/37_decision_curve.py` |
-| S11 | `scripts/26_enrichment_permutation_null.py` | Patient level, refits | the same script |
-| S12 | `scripts/27_profile_stability_null.py` | Patient level, refits | the same script |
-| S13 | `scripts/28_effect_recovery_benchmark.py` | Patient level, semi-synthetic | the same script |
-| S14 | `scripts/39_external_decision_curve.py` | Patient level | the same script |
+| S1a,b | `figures.supp.figS1_reproducibility` | Patient level, refits | `scripts/05b_build_conversion_matrices.py` (culture conversion, as published) |
+| S1c,d | `scripts/27_profile_stability_null.py` | Patient level, refits | the same script |
+| S2a,b | `figures.supp.figS3_entropy_sensitivity` | Summary tables | `scripts/27_entropy_sensitivity.py` |
+| S2c | `figures.supp.figS2_kselection` | Patient level, refits | `scripts/05b_build_conversion_matrices.py` (culture conversion, as published) |
+| S3 | `figures.supp.figS5_atlas_full` | Summary table | `scripts/10_heterogeneity_atlas.py` |
+| S4 | `scripts/26_enrichment_permutation_null.py` | Patient level, refits | the same script |
+| S5a,b | `figures.supp.figS9_internal_generalization` | Summary tables | `scripts/24_temporal_validation.py`, `scripts/26_cross_population.py` |
+| S5c,d | `figures.supp.figS8_frontier` | Summary tables | `scripts/15_model_ladder_unfavorable.py`, `scripts/33_hparam_sweep.py` |
+| S5e,f | `figures.supp.figS7_calibration_pr` | Summary table | `scripts/30_calibration_auprc.py` |
+| S6 | `scripts/39_external_decision_curve.py` | Patient level | the same script |
+| S7 | `scripts/28_effect_recovery_benchmark.py` | Patient level, semi-synthetic | the same script |
+| Not in the paper | `figures.supp.figS4_resistance_recovery` | Patient level | `scripts/05c_build_unfavorable_matrices.py`, `scripts/22_multimodal_subtypes.py` |
+| Not in the paper | `figures.supp.figS6_drug_ranking` | Summary tables | `scripts/14_heterogeneity_deepening.py` |
 
-Fig. 4 is assembled from its four panels by hand. Supplementary Figs. S1 and S2 take
+Fig. 4 is assembled from its four panels by hand. Supplementary Figs. S1a,b and S2c take
 `--endpoint died_or_failure` to refit on the primary endpoint instead; that run writes separately
 named files. All figures share one palette, `figures/palette.py`: the five subtype colours are used
 only for subtypes, PATCH is one ink colour in every model comparison, and comparators are grey.

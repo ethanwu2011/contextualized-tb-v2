@@ -37,8 +37,6 @@ def main() -> int:
     d = pd.read_csv(CURVE)
     yld = pd.read_csv(YIELD)
     t = d["threshold"].to_numpy() * 100
-    auc_res = float(d["auroc_resistance"].iloc[0])
-    auc_patch = float(d["auroc_patch"].iloc[0])
     prev = float(d["treat_all"].iloc[0]) if d["treat_all"].iloc[0] > 0 else 0.16
 
     fig = plt.figure(figsize=(mm(183), mm(76)))
@@ -57,8 +55,6 @@ def main() -> int:
     ax.set_xlabel("threshold risk for intensified monitoring (%)", fontsize=7)
     ax.set_ylabel("net benefit", fontsize=7)
     ax.legend(fontsize=5.8, frameon=False, loc="upper right")
-    ax.text(20, -0.007, "clinically relevant band", ha="center", va="bottom", fontsize=5.2, color=C_PATCH)
-    ax.set_title("Multimodal risk-targeting compared with resistance-class targeting", fontsize=7.2, pad=4)
     panel_label(ax, "a", dx=-0.10, dy=1.06)
 
     # --- (b) per-1,000 yield at the operating threshold --------------------------------------------
@@ -72,10 +68,10 @@ def main() -> int:
     for yi, c, t_i, f_i in zip(yy, cols, tp, fp, strict=True):
         axb.barh(yi, t_i, color=c, edgecolor="white", lw=0.5, height=0.62, zorder=3)
         axb.barh(yi, f_i, left=t_i, color=c, alpha=0.22, edgecolor="white", lw=0.5, height=0.62, zorder=2)
-        axb.text(t_i / 2, yi, f"{int(t_i)}", ha="center", va="center", fontsize=6.0, color="white",
-                 fontweight="bold")
+        axb.text(t_i / 2, yi, f"{int(t_i)}", ha="center", va="center", fontsize=6.0 if t_i > 80 else 4.6,
+                 color="white", fontweight="bold")
         axb.text(t_i + f_i + 12, yi, f"{int(t_i + f_i)} flagged", ha="left", va="center", fontsize=5.4,
-                 color="#555555")
+                 color="#000000")
     axb.set_yticks(yy)
     axb.set_yticklabels(["monitor\nall", "resistance\nclass", "PATCH"], fontsize=6.0, linespacing=0.9)
     axb.set_xlim(0, 1080)
@@ -84,11 +80,7 @@ def main() -> int:
     axb.legend(handles=[Patch(facecolor=C_DARK, label="true high-risk flagged (will die/fail)"),
                         Patch(facecolor=C_DARK, alpha=0.22, label="unnecessarily intensified")],
                fontsize=5.4, frameon=False, loc="lower right", borderpad=0.2)
-    n_true = int(yld.loc["Monitor all", "true_highrisk_per_1000"])  # = prevalence x 1,000
-    axb.text(0.5, 1.12, f"PATCH flags {int(tp[2])} of {n_true} who die/fail vs {int(tp[1])} by resistance "
-             f"class  (AUROC {auc_patch:.2f} vs {auc_res:.2f})", transform=axb.transAxes, fontsize=5.4,
-             color=C_PATCH, va="bottom", ha="center")
-    panel_label(axb, "b", dx=-0.30, dy=1.20)
+    panel_label(axb, "b", dx=-0.30, dy=1.06)
 
     pdf, png = save_figure(fig, "fig06_clinical_utility", FIG_DIR)
     print(f"wrote {pdf.name}, {png.name}")

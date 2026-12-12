@@ -1,0 +1,12 @@
+# Outputs of the historical scripts. data/ holds patient-level files and must never be committed.
+# The leading slash keeps these rules from matching the source package folder src/ctb/data.
+/data/
+/results/
+/logs/
+/.venv/
+*.npz
+*.npy
+*.pkl
+*.parquet
+*.feather
+__pycache__/
